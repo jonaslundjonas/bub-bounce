@@ -72,7 +72,12 @@ function syncUi() {
   const s = Sound.set; $('mus').value = s.mus * 100; $('sfx').value = s.sfx * 100; $('musV').textContent = Math.round(s.mus * 100) + '%'; $('sfxV').textContent = Math.round(s.sfx * 100) + '%';
   for (const [id, on] of [['musOn', s.musOn], ['sfxOn', s.sfxOn]]) { $(id).setAttribute('aria-pressed', on); $(id).textContent = on ? 'On' : 'Off'; }
 }
-const ACT = {
+const HOME = 'https://jonaslundjonas.github.io/game-selector/';
+function exitGame() { // leave any surrounding frame too; where that is blocked, open the game selector in a new tab
+  if (window.top === window) { location.href = HOME; return; }
+  try { window.top.location.href = HOME; } catch (e) { window.open(HOME, '_blank', 'noopener'); }
+}
+const ACT = { exit: exitGame,
   one: () => pick1(false), two: () => pick1(true), hero0: () => choose(0), hero1: () => choose(1), hero2: () => choose(2), hero3: () => choose(3), resume, options: () => { backTo = screen; show('options'); }, help: () => { backTo = screen; show('help'); }, back, quit: () => { saveScore(); toTitle(); }, cont: () => play(G.two, G.lv.n), title: toTitle, restart: () => play(G.two, G.lv.n),
   lvUp: () => { startLevel = Math.min(startLevel + 1, save.open[save.diff]); syncUi(); }, lvDown: () => { startLevel = Math.max(1, startLevel - 1); syncUi(); },
   musOn: () => { Sound.set.musOn = !Sound.set.musOn; snd(); }, sfxOn: () => { Sound.set.sfxOn = !Sound.set.sfxOn; snd(); },

@@ -91,7 +91,7 @@ b,th{font-weight:400}
   <div class="row"><button class="big pink" data-act="one" data-first>1 player</button><button class="big blue" data-act="two">2 players</button></div>
   <div class="row"><div class="seg" role="group" aria-label="Difficulty"><button data-diff="easy">Easy</button><button data-diff="normal">Normal</button><button data-diff="hard">Hard</button></div>
   <div class="step"><button id="lvDown" aria-label="Earlier start stage">−</button><span>Stage <b id="lvNum">1</b></span><button id="lvUp" aria-label="Later start stage">+</button></div></div>
-  <div class="row"><button data-act="options">Sound</button><button data-act="help">How to play</button><button data-act="full">Full screen</button></div>
+  <div class="row"><button data-act="options">Sound</button><button data-act="help">How to play</button><button data-act="full">Full screen</button><button data-act="exit">Exit game</button></div>
 </section>
 
 <section class="screen" id="s-pick" hidden><div class="card wide"><h2 id="pickT">Pick your hero</h2><div class="heroes"><button id="hero0"></button><button id="hero1"></button><button id="hero2"></button><button id="hero3"></button></div><button data-act="back">Back</button></div></section>
@@ -1948,7 +1948,12 @@ function syncUi() {
   const s = Sound.set; $('mus').value = s.mus * 100; $('sfx').value = s.sfx * 100; $('musV').textContent = Math.round(s.mus * 100) + '%'; $('sfxV').textContent = Math.round(s.sfx * 100) + '%';
   for (const [id, on] of [['musOn', s.musOn], ['sfxOn', s.sfxOn]]) { $(id).setAttribute('aria-pressed', on); $(id).textContent = on ? 'On' : 'Off'; }
 }
-const ACT = {
+const HOME = 'https://jonaslundjonas.github.io/game-selector/';
+function exitGame() { // leave any surrounding frame too; where that is blocked, open the game selector in a new tab
+  if (window.top === window) { location.href = HOME; return; }
+  try { window.top.location.href = HOME; } catch (e) { window.open(HOME, '_blank', 'noopener'); }
+}
+const ACT = { exit: exitGame,
   one: () => pick1(false), two: () => pick1(true), hero0: () => choose(0), hero1: () => choose(1), hero2: () => choose(2), hero3: () => choose(3), resume, options: () => { backTo = screen; show('options'); }, help: () => { backTo = screen; show('help'); }, back, quit: () => { saveScore(); toTitle(); }, cont: () => play(G.two, G.lv.n), title: toTitle, restart: () => play(G.two, G.lv.n),
   lvUp: () => { startLevel = Math.min(startLevel + 1, save.open[save.diff]); syncUi(); }, lvDown: () => { startLevel = Math.max(1, startLevel - 1); syncUi(); },
   musOn: () => { Sound.set.musOn = !Sound.set.musOn; snd(); }, sfxOn: () => { Sound.set.sfxOn = !Sound.set.sfxOn; snd(); },
