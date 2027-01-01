@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bub Bounce</title>
+<meta name="claude:search" content="Bub Bounce is a cute arcade bubble platform game for one or two players with 300 different scenes and 30 songs. Pick a fox cub, pocket robot, penguin or star cat, then trap enemies in bubbles and pop them across 300 stages in 30 worlds with 30 bosses. Playable with keyboard, controller or touch. A 16-bit pixel art single-screen platformer with power-ups, combos and chiptune music.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2c2350">
+<style>
+@font-face{font-family:"Press Start 2P";src:url(data:font/woff2;base64,__F7__) format("woff2")}
+@font-face{font-family:VT323;src:url(data:font/woff2;base64,__F6__) format("woff2")}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:light;--ink:#1a1030;background:#3f8fc0;color:var(--ink);font:400 22px/1.15 VT323,monospace;user-select:none;-webkit-user-select:none;touch-action:none;transition:background .6s}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
+#side{position:absolute;inset:0;width:100%;height:100%}
+canvas#game{position:absolute;display:block;box-shadow:0 0 0 4px var(--ink)}
+#side,.grid canvas,.foes canvas,.heroes canvas{image-rendering:pixelated}
+/* pixel frames: four hard shadows leave notched corners */
+button,.seg,.step,.card{border:0;border-radius:0;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset 0 -5px 0 #0003,inset 0 4px 0 #fff9}
+button{font:12px/1.3 "Press Start 2P",monospace;color:var(--ink);cursor:pointer;min-height:42px;padding:6px 16px;background:#fff;touch-action:manipulation}
+button:active{transform:translateY(3px)}
+button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible{outline:4px solid #ffdd33;outline-offset:5px}
+.pink{background:#ff8fc0}.blue{background:#7cc9ff}.yel{background:#ffd94d}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px;overflow-y:auto;touch-action:pan-x pan-y}
+#s-title{justify-content:flex-end;gap:16px;padding-bottom:max(12px,calc((var(--vh) - var(--cvh))/2 + 14px))}
+.port #s-title{top:var(--cvh);justify-content:flex-start;padding-top:22px;gap:16px}
+.row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+#s-title .big{font-size:14px;min-width:160px;min-height:52px}
+.seg{display:flex;background:#fff}
+.seg button{box-shadow:none;background:none}.seg button[aria-pressed=true]{background:#ffd94d}.seg button:focus-visible{outline-offset:-5px;outline-color:#ff3d7f}
+.step{display:flex;align-items:center;background:#fff}
+.step button{box-shadow:none;background:none;font-size:22px;padding:0 16px}.step span{min-width:78px;text-align:center}.step button:focus-visible{outline-offset:-5px;outline-color:#ff3d7f}
+#s-pick,#s-pause,#s-options,#s-help,#s-over,#s-win{background:rgba(44,35,80,.55);justify-content:safe center}
+.card{background:#ffeecc;padding:22px 24px;width:min(460px,100%);display:flex;flex-direction:column;gap:17px;flex:none}
+.card h2{font:20px/1.3 "Press Start 2P",monospace;text-align:center}
+.card h3{font:14px/1.4 'Press Start 2P',monospace;margin-top:6px}
+.wide{width:min(860px,100%)}
+.vol{display:grid;grid-template-columns:72px minmax(0,1fr) 50px 70px;gap:10px;align-items:center}
+.vol button{padding:4px 0}.vol button[aria-pressed=true]{background:#8dea9a}
+input[type=range]{width:100%;height:44px;accent-color:#ff4f93;touch-action:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px 12px}.grid div{display:flex;gap:10px;align-items:center;font-size:19px;line-height:1}.grid b{display:block;font-size:22px;font-weight:400;color:#a02060}
+.grid canvas{width:40px;height:40px;flex:none}.foes canvas{width:56px;height:56px}
+.heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.heroes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;background:#99ddff}.heroes button:nth-child(2){background:#ffdd66}.heroes button:nth-child(3){background:#ffaabb}.heroes button:nth-child(4){background:#bbeeaa}.heroes canvas{width:100px;height:90px}.heroes span{font:20px/1.2 VT323,monospace}.heroes b{display:block;font:14px/1.8 'Press Start 2P',monospace}.heroes button:focus-visible{outline-color:#fff;outline-width:5px}
+.foes{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));text-align:center;font-size:19px}.foes div{display:flex;flex-direction:column;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:19px}td,th{padding:5px 6px;text-align:left;border-bottom:2px solid #2c235022}
+.res div{display:flex;justify-content:space-between;font-size:24px}.res .p0{color:#c42a6c}.res .p1{color:#1d69ba}.res p{text-align:center;margin-top:8px}
+#pause{position:absolute;right:10px;top:10px;width:46px;height:46px;min-height:0;padding:0;z-index:4;background:#fffc}
+#pause:before{content:"";display:block;width:14px;height:16px;margin:auto;border:solid var(--ink);border-width:0 5px}
+body.tight #pause{right:calc(var(--pr) + 2px);top:calc(var(--hud) + 6px);width:34px;height:38px}
+#pad{position:absolute;inset:0;z-index:3;pointer-events:none}
+#pad button{position:absolute;width:var(--b);height:var(--b);min-height:0;padding:0;background:#ffffff9c;opacity:.55;font-size:15px;pointer-events:auto;touch-action:none}
+#pad button.on{background:#ffe14d;transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#pad svg{width:46%;display:block;margin:auto}
+#pad{--b:clamp(60px,calc(var(--u)*9.2),112px);--g:12px;--y:16px}
+#pad [data-k=left]{left:var(--g);bottom:var(--y)}
+#pad [data-k=jump]{left:calc(var(--g) + var(--b)*1.06);bottom:calc(var(--y) + var(--b)*.2)}
+#pad [data-k=right]{left:calc(var(--g) + var(--b)*2.12);bottom:var(--y)}
+#pad [data-k=fire]{right:var(--g);bottom:var(--y);width:calc(var(--b)*1.22);height:calc(var(--b)*1.22)}
+#pad [data-k=pump]{right:calc(var(--g) + var(--b)*.11);bottom:calc(var(--y) + var(--b)*1.42)}
+#pad [data-p="1"]{display:none}#pad [data-k=jump]{background:#8fe8a8c0}#pad [data-k=fire]{background:#ff9fc8c0}#pad [data-k=pump]{background:#ffc060c0}#pad [data-k].on{background:#ffe14d}
+.two #pad{--b:clamp(50px,calc(var(--u)*7.6),96px);--g:6px;--y:8px}.two #pad button{opacity:.5}
+.two #pad [data-p="1"]{display:block}
+.two #pad [data-k=fire]{width:var(--b);height:var(--b)}
+.two #pad [data-p="0"][data-k=fire]{right:auto;left:var(--g);bottom:calc(var(--y) + var(--b)*1.2)}
+.two #pad [data-p="0"][data-k=pump]{right:auto;left:calc(var(--g) + var(--b)*1.06);bottom:calc(var(--y) + var(--b)*1.4)}
+.two #pad [data-p="1"][data-k=pump]{right:calc(var(--g) + var(--b)*1.06);bottom:calc(var(--y) + var(--b)*1.4)}
+.two #pad [data-p="1"][data-k=right]{left:auto;right:var(--g)}
+.two #pad [data-p="1"][data-k=jump]{left:auto;right:calc(var(--g) + var(--b)*1.06)}
+.two #pad [data-p="1"][data-k=left]{left:auto;right:calc(var(--g) + var(--b)*2.12)}
+.two #pad [data-p="1"][data-k=fire]{bottom:calc(var(--y) + var(--b)*1.2)}
+.short #s-title{gap:13px}.short #s-title .big{min-height:44px;font-size:13px}.short #s-title .row{flex-wrap:nowrap}.short .card{padding:12px 20px;gap:14px}.short .card h2{font-size:15px}
+.short #s-pause .card{display:grid;grid-template-columns:1fr 1fr;width:min(560px,100%)}.short #s-pause h2,.short #s-pause .yel{grid-column:1/-1}
+.roomy #s-title{gap:20px}.roomy #s-title .big{font-size:18px;min-width:220px;min-height:62px}
+@media (max-width:420px) and (pointer:fine){.vol{grid-template-columns:62px minmax(0,1fr) 46px 58px;gap:6px}#s-title .big{min-width:150px}}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+b,th{font-weight:400}
+</style>
+</head>
+<body data-screen="title">
+<div id="stage">
+<canvas id="side" aria-hidden="true"></canvas>
+<canvas id="game" aria-label="Bub Bounce game"></canvas>
+<button id="pause" aria-label="Pause" hidden></button>
+<div id="pad" hidden></div>
+
+<section class="screen" id="s-title">
+  <div class="row"><button class="big pink" data-act="one" data-first>1 player</button><button class="big blue" data-act="two">2 players</button></div>
+  <div class="row"><div class="seg" role="group" aria-label="Difficulty"><button data-diff="easy">Easy</button><button data-diff="normal">Normal</button><button data-diff="hard">Hard</button></div>
+  <div class="step"><button id="lvDown" aria-label="Earlier start stage">−</button><span>Stage <b id="lvNum">1</b></span><button id="lvUp" aria-label="Later start stage">+</button></div></div>
+  <div class="row"><button data-act="options">Sound</button><button data-act="help">How to play</button><button data-act="full">Full screen</button></div>
+</section>
+
+<section class="screen" id="s-pick" hidden><div class="card wide"><h2 id="pickT">Pick your hero</h2><div class="heroes"><button id="hero0"></button><button id="hero1"></button><button id="hero2"></button><button id="hero3"></button></div><button data-act="back">Back</button></div></section>
+
+<section class="screen" id="s-pause" hidden><div class="card"><h2>Paused</h2>
+  <button class="yel" data-act="resume" data-first>Resume</button><button data-act="options">Sound</button><button data-act="help">How to play</button><button data-act="full">Full screen</button><button data-act="quit">Quit to title</button></div></section>
+
+<section class="screen" id="s-options" hidden><div class="card"><h2>Sound</h2>
+  <div class="vol"><label for="mus">Music</label><input type="range" id="mus" min="0" max="100" step="5"><span id="musV"></span><button id="musOn" aria-label="Music on or off"></button></div>
+  <div class="vol"><label for="sfx">Effects</label><input type="range" id="sfx" min="0" max="100" step="5"><span id="sfxV"></span><button id="sfxOn" aria-label="Sound effects on or off"></button></div>
+  <button class="yel" data-act="back" data-first>Done</button></div></section>
+
+<section class="screen" id="s-help" hidden><div class="card wide"><h2>How to play</h2>
+  <p>Blow bubbles to trap enemies, then touch the bubbles to pop them. Pop several at once for big combo scores. Trapped enemies break free angry if you wait too long.</p>
+  <p><b>Pump:</b> face an enemy and press pump to hook it with the hose, then keep pumping until it bursts. A burst pays 3,000 points, or 5,000 if the enemy is angry, plus three coins worth 500 each. You have to stand still, so watch your back. Let go too early and the air leaks out again.</p>
+  <p><b>Bounce Chain:</b> hold jump while landing on empty bubbles to bounce. Three bounces without touching the ground charges a Mega Bubble that traps everything in its path.</p>
+  <p>Collect the letters B-O-U-N-C-E for an extra life. In a 2-player game, a player who has lost all lives can blow a bubble to rejoin, starting again with no score or power-ups.</p>
+  <table><tr><th></th><th>Move</th><th>Jump</th><th>Bubble</th><th>Pump</th></tr><tr><td>1 player</td><td>Arrows or A/D</td><td>Up or W</td><td>Space, X or Enter</td><td>C, L or Shift</td></tr><tr><td>Player 1 of 2</td><td>A/D</td><td>W</td><td>Space or F</td><td>G or Q</td></tr><tr><td>Player 2 of 2</td><td>Left/Right</td><td>Up</td><td>Enter or right Shift</td><td>M or full stop</td></tr><tr><td>Controller</td><td>Stick or D-pad</td><td>A / Cross</td><td>X / Square</td><td>B / Circle</td></tr></table>
+  <p>Down + jump drops through a platform. Esc, P or Start pauses. With one controller in a 2-player game, player 2 uses it. On a touch screen, slide your thumb from left or right onto jump for a running jump.</p>
+  <h3>Power-ups</h3><div class="grid" id="powers"></div>
+  <h3>Enemies</h3><p>Tinlid blocks bubbles from the front, and Slurp swallows them while its mouth is open. Hit both from behind, or use the pump. Totto loses one block per bubble.</p><div class="foes" id="foes"></div>
+  <button class="yel" data-act="back" data-first>Back</button></div></section>
+
+<section class="screen" id="s-over" hidden><div class="card"><h2>Game over</h2><div class="res" id="overInfo"></div>
+  <button class="yel" data-act="cont" data-first>Continue from this stage</button><button data-act="title">Title screen</button></div></section>
+
+<section class="screen" id="s-win" hidden><div class="card"><h2>You did it!</h2><p style="text-align:center">All 300 stages are bubbly and safe again.</p><div class="res" id="winInfo"></div>
+  <button class="yel" data-act="title" data-first>Title screen</button></div></section>
+
+</div>
+<script>
+document.getElementById('pad').innerHTML = [0, 1].map(p => [['left', 'M32,6 v36 h-6 v-6 h-6 v-6 h-6 v-12 h6 v-6 h6 v-6 Z'], ['right', 'M16,6 v36 h6 v-6 h6 v-6 h6 v-12 h-6 v-6 h-6 v-6 Z'], ['jump', 'M6,34 h36 v-6 h-6 v-6 h-6 v-6 h-12 v6 h-6 v6 h-6 Z'], ['fire', 'M18,6 h12 v4 h6 v4 h4 v20 h-4 v4 h-6 v4 h-12 v-4 h-6 v-4 h-4 v-20 h4 v-4 h6 Z M16,16 h6 v3 h-3 v5 h-3 Z'], ['pump', 'M10,6 h28 v7 h-10 v11 h8 v18 h-24 v-18 h8 v-11 h-10 Z']].map(([k, d]) => `<button data-p="${p}" data-k="${k}" tabindex="-1" aria-label="Player ${p + 1} ${k === 'fire' ? 'bubble' : k}"><svg viewBox="0 0 48 48"><path d="${d}" fill="${k === 'fire' ? '#fff8' : '#2c2350'}" stroke="#2c2350" stroke-width="3" shape-rendering="crispEdges"/></svg></button>`).join('')).join('');
+__JS__
+</script>
+</body>
+</html>
