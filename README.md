@@ -41,6 +41,8 @@ Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`. N
 | `4-game.js`, `4a-pixel.js` | Game rules and drawing |
 | `5-main.js` | Input, menus and screen layout |
 
+The favicon and phone icons are in `icons/` and are built into `index.html` too.
+
 ## Fonts
 
 Press Start 2P and VT323, both under the SIL Open Font License. The licences are in `fonts/`.
